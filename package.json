@@ -1,0 +1,27 @@
+{
+  "name": "tulha-mcp",
+  "version": "0.1.0",
+  "description": "Servidor MCP que gerencia a despensa do Tulha (itens, lista de compras, consumo) via API.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "tulha-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "keywords": ["mcp", "tulha", "despensa", "pantry"],
+  "author": "Ctorum",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "typeid-js": "^1.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

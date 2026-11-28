@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "tulha": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"],
+      "env": {
+        "TULHA_EMAIL": "${user_config.tulha_email}",
+        "TULHA_PASSWORD": "${user_config.tulha_password}",
+        "TULHA_API_URL": "${user_config.tulha_api_url}"
+      }
+    }
+  }
+}

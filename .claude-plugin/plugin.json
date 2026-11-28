@@ -1,0 +1,33 @@
+{
+  "name": "tulha",
+  "version": "0.1.0",
+  "description": "Gerencia a despensa do Tulha (itens, lista de compras, consumo) direto pelo Claude.",
+  "author": { "name": "Ctorum" },
+  "homepage": "https://tulha.scopev.com.br",
+  "license": "MIT",
+  "keywords": ["tulha", "despensa", "pantry", "household"],
+  "network": {
+    "hosts": ["api.tulha.scopev.com.br"]
+  },
+  "userConfig": {
+    "tulha_email": {
+      "type": "string",
+      "title": "Email do Tulha",
+      "description": "Email da conta do Tulha que o servidor vai usar para autenticar.",
+      "required": true
+    },
+    "tulha_password": {
+      "type": "string",
+      "title": "Senha do Tulha",
+      "description": "Senha dessa conta.",
+      "required": true,
+      "sensitive": true
+    },
+    "tulha_api_url": {
+      "type": "string",
+      "title": "URL da API (opcional)",
+      "description": "Só preencha se estiver rodando sua própria instância do tulha-api. Padrão: https://api.tulha.scopev.com.br",
+      "required": false
+    }
+  }
+}

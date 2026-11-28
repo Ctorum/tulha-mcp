@@ -1,0 +1,12 @@
+{
+  "name": "tulha-mcp",
+  "description": "Marketplace de um único plugin: ferramentas MCP para gerenciar a despensa do Tulha.",
+  "owner": { "name": "Ctorum" },
+  "plugins": [
+    {
+      "name": "tulha",
+      "source": ".",
+      "description": "Gerencia a despensa do Tulha (itens, lista de compras, consumo) direto pelo Claude."
+    }
+  ]
+}
