@@ -11,17 +11,15 @@ RUN npm run build
 
 FROM node:22-alpine
 
-RUN addgroup -g 1000 appuser && adduser -D -u 1000 -G appuser appuser
-
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 COPY --from=build /app/dist ./dist
-RUN chown -R appuser:appuser /app
+RUN chown -R node:node /app
 
-USER appuser
+USER node
 
 EXPOSE 8080
 
