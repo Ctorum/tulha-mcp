@@ -9,47 +9,15 @@ export class TulhaApiError extends Error {
         this.name = "TulhaApiError";
     }
 }
-let token = null;
-let loginPromise = null;
-async function login() {
-    const email = process.env.TULHA_EMAIL;
-    const password = process.env.TULHA_PASSWORD;
-    if (!email || !password) {
-        throw new Error("TULHA_EMAIL e TULHA_PASSWORD precisam estar definidos no ambiente do servidor MCP.");
-    }
-    const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-    });
-    const body = (await res.json().catch(() => null));
-    if (!res.ok || !body?.success || !body.data?.token) {
-        throw new TulhaApiError(res.status, body?.message ?? "Falha ao autenticar no Tulha", body?.detail);
-    }
-    return body.data.token;
-}
-async function getToken() {
-    if (token)
-        return token;
-    if (!loginPromise)
-        loginPromise = login().finally(() => (loginPromise = null));
-    token = await loginPromise;
-    return token;
-}
-export async function tulhaFetch(method, path, body) {
-    const call = async () => fetch(`${API_URL}${path}`, {
+export async function tulhaFetch(token, method, path, body) {
+    const res = await fetch(`${API_URL}${path}`, {
         method,
         headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${await getToken()}`,
+            Authorization: `Bearer ${token}`,
         },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
-    let res = await call();
-    if (res.status === 401) {
-        token = null;
-        res = await call();
-    }
     const envelope = (await res.json().catch(() => null));
     if (!res.ok || !envelope?.success) {
         throw new TulhaApiError(res.status, envelope?.message ?? `Erro ${res.status}`, envelope?.detail);

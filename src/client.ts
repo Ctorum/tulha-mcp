@@ -13,50 +13,15 @@ export class TulhaApiError extends Error {
   }
 }
 
-let token: string | null = null;
-let loginPromise: Promise<string> | null = null;
-
-async function login(): Promise<string> {
-  const email = process.env.TULHA_EMAIL;
-  const password = process.env.TULHA_PASSWORD;
-  if (!email || !password) {
-    throw new Error("TULHA_EMAIL e TULHA_PASSWORD precisam estar definidos no ambiente do servidor MCP.");
-  }
-  const res = await fetch(`${API_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+export async function tulhaFetch<T>(token: string, method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const body = (await res.json().catch(() => null)) as Envelope<{ token: string }> | null;
-  if (!res.ok || !body?.success || !body.data?.token) {
-    throw new TulhaApiError(res.status, body?.message ?? "Falha ao autenticar no Tulha", body?.detail);
-  }
-  return body.data.token;
-}
-
-async function getToken(): Promise<string> {
-  if (token) return token;
-  if (!loginPromise) loginPromise = login().finally(() => (loginPromise = null));
-  token = await loginPromise;
-  return token;
-}
-
-export async function tulhaFetch<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const call = async (): Promise<Response> =>
-    fetch(`${API_URL}${path}`, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${await getToken()}`,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-
-  let res = await call();
-  if (res.status === 401) {
-    token = null;
-    res = await call();
-  }
   const envelope = (await res.json().catch(() => null)) as Envelope<T> | null;
   if (!res.ok || !envelope?.success) {
     throw new TulhaApiError(res.status, envelope?.message ?? `Erro ${res.status}`, envelope?.detail);

@@ -33,6 +33,16 @@ Depois de instalado, `/mcp` deve listar `plugin:tulha:tulha` com as ferramentas 
 
 Cada chamada busca o estado mais recente da API antes de agir — o servidor não guarda cache próprio entre chamadas.
 
+## Usar remotamente (claude.ai, Gemini, qualquer cliente MCP via HTTP)
+
+O modo local acima roda um processo na sua máquina; pra usar em clientes que só aceitam MCP remoto (conectores do claude.ai, Developer Mode do Gemini), use o servidor hospedado:
+
+```
+https://mcp.tulha.scopev.com.br/mcp
+```
+
+com o header `Authorization: Bearer <seu token>`, onde o token é um **token de API pessoal** — gere um em `tulha.scopev.com.br`, na tela da sua tulha ("Tokens de API"), não a senha da sua conta. Esse servidor remoto não guarda credencial nenhuma: cada chamada usa o token que você mandou, direto. Revogar o token na hora derruba o acesso imediatamente.
+
 ## Rodando fora do Claude Code (qualquer cliente MCP)
 
 ```bash

@@ -1,17 +1,17 @@
 import { tulhaFetch } from "./client.js";
 import type { Household } from "./types.js";
 
-export async function getHousehold(): Promise<Household> {
-  return tulhaFetch<Household>("GET", "/households/me");
+export async function getHousehold(token: string): Promise<Household> {
+  return tulhaFetch<Household>(token, "GET", "/households/me");
 }
 
-export async function createHousehold(name: string): Promise<{ household: Household }> {
-  const data = await tulhaFetch<{ household: Household; token: string }>("POST", "/households", { name });
+export async function createHousehold(token: string, name: string): Promise<{ household: Household }> {
+  const data = await tulhaFetch<{ household: Household; token: string }>(token, "POST", "/households", { name });
   return { household: data.household };
 }
 
-export async function joinHousehold(code: string): Promise<{ household: Household }> {
-  const data = await tulhaFetch<{ household: Household; token: string }>("POST", "/households/join", { code });
+export async function joinHousehold(token: string, code: string): Promise<{ household: Household }> {
+  const data = await tulhaFetch<{ household: Household; token: string }>(token, "POST", "/households/join", { code });
   return { household: data.household };
 }
 
@@ -23,8 +23,8 @@ export type ConsumptionOut = {
   totals: Record<string, number>;
 };
 
-export async function getConsumption(period: "week" | "month", count?: number): Promise<ConsumptionOut> {
+export async function getConsumption(token: string, period: "week" | "month", count?: number): Promise<ConsumptionOut> {
   const qs = new URLSearchParams({ period });
   if (count !== undefined) qs.set("count", String(count));
-  return tulhaFetch<ConsumptionOut>("GET", `/consumption?${qs.toString()}`);
+  return tulhaFetch<ConsumptionOut>(token, "GET", `/consumption?${qs.toString()}`);
 }
