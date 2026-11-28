@@ -1,7 +1,3 @@
-// Lógica de despensa + lista de compras + eventos de consumo. Cada chamada
-// busca o /state mais recente antes de decidir o que fazer - este servidor
-// não guarda estado próprio entre chamadas, a API é a fonte da verdade.
-
 import { typeid } from "typeid-js";
 import { tulhaFetch } from "./client.js";
 import { type Item, type ListEntry, type PantryState, type Place, type Section, norm, round2 } from "./types.js";
@@ -19,7 +15,6 @@ function findItem(items: Item[], name: string): Item | undefined {
   return items.find((i) => norm(i.name) === norm(name));
 }
 
-/** Põe o item na lista de compras se estiver em falta e ainda não estiver lá. */
 async function ensureListed(item: Item, list: ListEntry[]): Promise<ListEntry | null> {
   if (item.qty > item.min && item.qty > 0) return null;
   if (list.some((e) => e.item_id === item.id && !e.checked)) return null;
@@ -57,9 +52,6 @@ export type UpsertItemInput = {
   mode: "add" | "set";
 };
 
-/** Cria o item se não existir; se existir, soma (mode "add") ou substitui (mode "set") a quantidade.
- *  Os demais campos, quando não informados, mantêm o valor atual (item existente) ou usam um
- *  padrão razoável (item novo). */
 export async function upsertItem(input: UpsertItemInput): Promise<Item> {
   const { items } = await getState();
   const existing = findItem(items, input.name);
@@ -87,8 +79,6 @@ export async function deleteItemByName(name: string): Promise<{ deleted: boolean
 
 export type ConsumeResult = { item: Item; added_to_shopping_list: boolean; ran_out: boolean };
 
-/** "Usei X" - desconta do estoque (sem passar de 0), registra o consumo e, se ficou em falta,
- *  entra na lista de compras. */
 export async function useItem(name: string, amount: number): Promise<ConsumeResult> {
   const { items, list } = await getState();
   const item = findItem(items, name);
@@ -109,8 +99,6 @@ export async function useItem(name: string, amount: number): Promise<ConsumeResu
   return { item: saved, added_to_shopping_list: listed !== null, ran_out: left === 0 };
 }
 
-/** "Joguei fora" - como useItem, mas o evento é "discarded". Sem `amount`, descarta o estoque
- *  inteiro (ex.: estragou e foi tudo pro lixo). */
 export async function discardItem(name: string, amount?: number): Promise<ConsumeResult> {
   const { items, list } = await getState();
   const item = findItem(items, name);
@@ -137,8 +125,6 @@ export async function getPantryState() {
 
 export type UpsertListEntryInput = { name: string; qty?: number; section?: Section };
 
-/** Garante uma entrada (não marcada) na lista de compras com esse nome; se já existir uma
- *  entrada não marcada com o mesmo nome, devolve ela em vez de duplicar. */
 export async function addShoppingEntry(input: UpsertListEntryInput): Promise<ListEntry> {
   const { items, list } = await getState();
   const existingEntry = list.find((e) => norm(e.name) === norm(input.name) && !e.checked);

@@ -1,6 +1,4 @@
-// Cliente HTTP da API do Tulha. Faz login (e relogin automático num 401) e
-// expõe uma função fetch() que já injeta o Authorization: Bearer.
-const API_URL = (process.env.TULHA_API_URL ?? "https://api.tulha.scopev.com.br").replace(/\/+$/, "");
+const API_URL = (process.env.TULHA_API_URL || "https://api.tulha.scopev.com.br").replace(/\/+$/, "");
 export class TulhaApiError extends Error {
     status;
     detail;
@@ -38,7 +36,6 @@ async function getToken() {
     token = await loginPromise;
     return token;
 }
-/** fetch autenticado contra a API do Tulha. Relonga uma vez em 401 e repete a chamada. */
 export async function tulhaFetch(method, path, body) {
     const call = async () => fetch(`${API_URL}${path}`, {
         method,
@@ -50,7 +47,7 @@ export async function tulhaFetch(method, path, body) {
     });
     let res = await call();
     if (res.status === 401) {
-        token = null; // token expirado ou revogado (ex: removido da tulha): força um login novo
+        token = null;
         res = await call();
     }
     const envelope = (await res.json().catch(() => null));
