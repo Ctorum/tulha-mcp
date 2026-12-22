@@ -12,6 +12,7 @@ import {
   upsertItem,
   useItem,
 } from "./pantry.js";
+import { cookRecipe, deleteRecipeByName, listRecipes, upsertRecipe, whatCanICook } from "./recipes.js";
 import { PLACES, SECTIONS } from "./types.js";
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
@@ -24,6 +25,11 @@ const fail = (err: unknown): ToolResult => {
 
 const sectionSchema = z.enum(SECTIONS);
 const placeSchema = z.enum(PLACES);
+const ingredientSchema = z.object({
+  name: z.string().min(1).describe("Nome do ingrediente, ex.: 'Arroz', 'Cebola'"),
+  qty: z.number().describe("Quantidade necessária na receita"),
+  unit: z.string().optional().describe("Unidade (ex.: kg, un, xícara). Se omitido, usa a do item na despensa."),
+});
 
 export type RunWithAuth = <T>(extra: unknown, fn: (token: string) => Promise<T>) => Promise<T>;
 
@@ -215,6 +221,97 @@ export function registerTools(server: McpServer, runWithAuth: RunWithAuth) {
     async ({ period, count }, extra) => {
       try {
         return ok(await runWithAuth(extra, (token) => getConsumption(token, period, count)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "list_recipes",
+    {
+      title: "Ver receitas",
+      description: "Lista todas as receitas guardadas, com seus ingredientes e modo de preparo.",
+      inputSchema: {},
+    },
+    async (_args, extra) => {
+      try {
+        return ok(await runWithAuth(extra, (token) => listRecipes(token)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "set_recipe",
+    {
+      title: "Guardar receita",
+      description:
+        'Cria ou atualiza (por nome) uma receita: nome, porções, modo de preparo e ingredientes. Cada ingrediente é casado por nome com um item da despensa quando existir. Use para "guarda essa receita de bolo de cenoura".',
+      inputSchema: {
+        name: z.string().min(1),
+        servings: z.number().int().positive().optional().describe("Quantas porções a receita rende (padrão 2)"),
+        instructions: z.string().optional().describe("Modo de preparo, passo a passo"),
+        ingredients: z.array(ingredientSchema).min(1),
+      },
+    },
+    async (args, extra) => {
+      try {
+        return ok(await runWithAuth(extra, (token) => upsertRecipe(token, args)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "delete_recipe",
+    {
+      title: "Remover receita",
+      description: "Remove uma receita por completo pelo nome.",
+      inputSchema: { name: z.string().min(1) },
+    },
+    async ({ name }, extra) => {
+      try {
+        return ok(await runWithAuth(extra, (token) => deleteRecipeByName(token, name)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "what_can_i_cook",
+    {
+      title: "O que dá para cozinhar",
+      description:
+        "Compara cada receita guardada com o que tem na despensa agora e diz quais dá para fazer já e quais ingredientes faltam em cada uma.",
+      inputSchema: {},
+    },
+    async (_args, extra) => {
+      try {
+        return ok(await runWithAuth(extra, (token) => whatCanICook(token)));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "cook_recipe",
+    {
+      title: "Cozinhar receita",
+      description:
+        "Dá baixa na despensa pelos ingredientes de uma receita (registrando o consumo) e põe na lista de compras o que faltar ou não existir na despensa. Use para 'cozinhei a lasanha de hoje'.",
+      inputSchema: {
+        name: z.string().min(1),
+        servings: z.number().positive().optional().describe("Para quantas porções cozinhar; escala os ingredientes. Padrão: a receita toda."),
+      },
+    },
+    async ({ name, servings }, extra) => {
+      try {
+        return ok(await runWithAuth(extra, (token) => cookRecipe(token, name, servings)));
       } catch (e) {
         return fail(e);
       }

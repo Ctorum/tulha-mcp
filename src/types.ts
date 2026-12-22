@@ -48,7 +48,19 @@ export type ConsumeEvent = {
   occurred_at: string;
 };
 
-export type PantryState = { items: Item[] | null; list: ListEntry[] | null };
+export type Ingredient = { name: string; qty: number; unit: string; item_id: string | null };
+
+export type Recipe = {
+  id: string;
+  name: string;
+  servings: number;
+  instructions: string;
+  ingredients: Ingredient[];
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type PantryState = { items: Item[] | null; list: ListEntry[] | null; recipes: Recipe[] | null };
 
 export type Member = { user_id: string; email: string; role: "owner" | "member"; joined_at: string };
 export type Household = {

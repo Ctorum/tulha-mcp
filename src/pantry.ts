@@ -1,21 +1,21 @@
 import { typeid } from "typeid-js";
 import { tulhaFetch } from "./client.js";
-import { type Item, type ListEntry, type PantryState, type Place, type Section, norm, round2 } from "./types.js";
+import { type Item, type ListEntry, type PantryState, type Place, type Recipe, type Section, norm, round2 } from "./types.js";
 
 const newItemId = () => typeid("item").toString();
 const newEntryId = () => typeid("list").toString();
 const newEventId = () => typeid("evt").toString();
 
-async function getState(token: string): Promise<{ items: Item[]; list: ListEntry[] }> {
+export async function getState(token: string): Promise<{ items: Item[]; list: ListEntry[]; recipes: Recipe[] }> {
   const s = await tulhaFetch<PantryState>(token, "GET", "/state");
-  return { items: s.items ?? [], list: s.list ?? [] };
+  return { items: s.items ?? [], list: s.list ?? [], recipes: s.recipes ?? [] };
 }
 
-function findItem(items: Item[], name: string): Item | undefined {
+export function findItem(items: Item[], name: string): Item | undefined {
   return items.find((i) => norm(i.name) === norm(name));
 }
 
-async function ensureListed(token: string, item: Item, list: ListEntry[]): Promise<ListEntry | null> {
+export async function ensureListed(token: string, item: Item, list: ListEntry[]): Promise<ListEntry | null> {
   if (item.qty > item.min && item.qty > 0) return null;
   if (list.some((e) => e.item_id === item.id && !e.checked)) return null;
   const entry: ListEntry = { id: newEntryId(), name: item.name, section: item.section, item_id: item.id, qty: 1, checked: false, expires: null };
@@ -28,7 +28,7 @@ async function ensureListed(token: string, item: Item, list: ListEntry[]): Promi
   });
 }
 
-async function logEvent(token: string, item: Pick<Item, "id" | "name" | "section" | "unit">, kind: "used" | "discarded", amount: number) {
+export async function logEvent(token: string, item: Pick<Item, "id" | "name" | "section" | "unit">, kind: "used" | "discarded", amount: number) {
   if (amount <= 0) return;
   await tulhaFetch(token, "POST", "/events", {
     id: newEventId(),
@@ -120,7 +120,8 @@ export async function discardItem(token: string, name: string, amount?: number):
 }
 
 export async function getPantryState(token: string) {
-  return getState(token);
+  const { items, list } = await getState(token);
+  return { items, list };
 }
 
 export type UpsertListEntryInput = { name: string; qty?: number; section?: Section };

@@ -6,7 +6,7 @@
     {
       "name": "tulha",
       "source": ".",
-      "description": "Gerencia a despensa do Tulha (itens, lista de compras, consumo) direto pelo Claude."
+      "description": "Gerencia a despensa do Tulha (itens, lista de compras, receitas, consumo) direto pelo Claude."
     }
   ]
 }
