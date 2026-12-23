@@ -1,7 +1,7 @@
 {
   "name": "tulha",
   "version": "0.1.0",
-  "description": "Gerencia a despensa do Tulha (itens, lista de compras, consumo) direto pelo Claude.",
+  "description": "Gerencia a despensa do Tulha (itens, lista de compras, receitas, consumo) direto pelo Claude.",
   "author": { "name": "Ctorum" },
   "homepage": "https://tulha.scopev.com.br",
   "license": "MIT",

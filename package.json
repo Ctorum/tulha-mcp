@@ -1,7 +1,7 @@
 {
   "name": "tulha-mcp",
   "version": "0.2.0",
-  "description": "Servidor MCP que gerencia a despensa do Tulha (itens, lista de compras, consumo) via API.",
+  "description": "Servidor MCP que gerencia a despensa do Tulha (itens, lista de compras, receitas, consumo) via API.",
   "type": "module",
   "license": "MIT",
   "bin": {

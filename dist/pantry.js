@@ -4,14 +4,14 @@ import { norm, round2 } from "./types.js";
 const newItemId = () => typeid("item").toString();
 const newEntryId = () => typeid("list").toString();
 const newEventId = () => typeid("evt").toString();
-async function getState(token) {
+export async function getState(token) {
     const s = await tulhaFetch(token, "GET", "/state");
-    return { items: s.items ?? [], list: s.list ?? [] };
+    return { items: s.items ?? [], list: s.list ?? [], recipes: s.recipes ?? [] };
 }
-function findItem(items, name) {
+export function findItem(items, name) {
     return items.find((i) => norm(i.name) === norm(name));
 }
-async function ensureListed(token, item, list) {
+export async function ensureListed(token, item, list) {
     if (item.qty > item.min && item.qty > 0)
         return null;
     if (list.some((e) => e.item_id === item.id && !e.checked))
@@ -25,7 +25,7 @@ async function ensureListed(token, item, list) {
         checked: false,
     });
 }
-async function logEvent(token, item, kind, amount) {
+export async function logEvent(token, item, kind, amount) {
     if (amount <= 0)
         return;
     await tulhaFetch(token, "POST", "/events", {
@@ -103,7 +103,8 @@ export async function discardItem(token, name, amount) {
     return { item: saved, added_to_shopping_list: listed !== null, ran_out: left === 0 };
 }
 export async function getPantryState(token) {
-    return getState(token);
+    const { items, list } = await getState(token);
+    return { items, list };
 }
 export async function addShoppingEntry(token, input) {
     const { items, list } = await getState(token);
